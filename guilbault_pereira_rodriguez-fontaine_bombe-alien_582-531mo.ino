@@ -5,7 +5,9 @@
 #include <M5_Encoder.h>
 
 MicroOscSlip<128> monOsc(&Serial);
-Bounce2::Button bouton;
+Bounce2::Button bouton1;
+Bounce2::Button bouton2;
+Bounce2::Button bouton3;
 Chrono chronoPot;
 M5_Encoder monEncodeur;
 
@@ -13,9 +15,17 @@ void setup()
 {
     Serial.begin(115200);
 
-    bouton.attach(2, INPUT_PULLUP);
-    bouton.setPressedState(LOW);
-    pinMode(3, OUTPUT);
+    bouton1.attach(8, INPUT_PULLUP);
+    bouton1.setPressedState(LOW);
+    pinMode(9, OUTPUT);
+
+    bouton2.attach(7, INPUT_PULLUP);
+    bouton2.setPressedState(LOW);
+    pinMode(6, OUTPUT);
+
+    bouton3.attach(3, INPUT_PULLUP);
+    bouton3.setPressedState(LOW);
+    pinMode(2, OUTPUT);
 
     Wire.begin();
     monEncodeur.begin();
@@ -23,31 +33,38 @@ void setup()
 
 void loop()
 {
-    bouton.update();
+    bouton1.update();
+    bouton2.update();
+    bouton3.update();
     monEncodeur.update();
     monOsc.onOscMessageReceived(traiterMessageOsc);
 
-    if (bouton.pressed())
+    if (bouton1.pressed())
     {
-        monOsc.sendInt("/but", 1);
+        monOsc.sendInt("/but1", 1);
     }
-
+    
+    if (bouton2.pressed())
+    {
+        monOsc.sendInt("/but2", 1);
+    }
+    
+    if (bouton3.pressed())
+    {
+        monOsc.sendInt("/but3", 1);
+    }
     if (chronoPot.hasPassed(20))
     {
+
+        int valeurpot1 = analogRead(3);
+
+        monOsc.sendInt("/pot1", valeurpot1);
+        
         chronoPot.restart();
 
-        int valeur = analogRead(2);
+        int valeurpot2 = analogRead(0);
 
-        monOsc.sendInt("/pot", valeur);
-    }
-
-    if (chronoPot.hasPassed(20))
-    {
-        chronoPot.restart();
-
-        int valeur = analogRead(3);
-
-        monOsc.sendInt("/photo", valeur);
+        monOsc.sendInt("/pot2", valeurpot2);
     }
 
     int changementEncodeur = monEncodeur.getEncoderChange();
@@ -62,6 +79,16 @@ void traiterMessageOsc(MicroOscMessage &message)
     if (message.checkOscAddressAndTypeTags("/lumiere", "i"))
     {
         int valeur = message.nextAsInt();
-        digitalWrite(3, valeur);
+        digitalWrite(9, valeur);
+    }
+    if (message.checkOscAddressAndTypeTags("/lumiere2", "i"))
+    {
+        int valeur = message.nextAsInt();
+        digitalWrite(6, valeur);
+    }
+    if (message.checkOscAddressAndTypeTags("/lumiere3", "i"))
+    {
+        int valeur = message.nextAsInt();
+        digitalWrite(2, valeur);
     }
 }
